@@ -145,13 +145,19 @@ final class ItemSetCrawler
         file_put_contents("$this->folder/$hashedUri.nt", $this->convertJsonldToNtriples($uri, $jsonld_string));
     }
 
-    private function convertJsonldToNtriples($uri, $jsonLdString)
+    private function convertJsonldToNtriples($uri, $jsonLdString): string
     {
         $graph = new Graph($uri);
         RdfNamespace::set('o', 'http://omeka.org/s/vocabs/o#');
         $graph->parse($jsonLdString, "jsonld", $uri);
 
-        return $graph->serialise("nt");
+        $ntContent = $graph->serialise("nt");
+
+        // Blank node IDs (e.g. _:genid1) are generated per-Graph instance and reset for
+        // every resource. Without renaming, the same ID in two different .nt files will
+        // refer to completely different nodes and corrupt the merged graph.
+        // Prefix every blank node ID with this resource's unique hash to make them globally unique.
+        return preg_replace('/_:(\w+)/', '_:' . md5($uri) . '_$1', $ntContent);
     }
 
     private function getNextUri($headers)
