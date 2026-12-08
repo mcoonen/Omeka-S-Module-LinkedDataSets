@@ -21,7 +21,12 @@
 
 ## 4. Integration check
 
-- [ ] 4.1 Developer regenerates the roman-villas dump in the running stack (re-save the LDS Dataset item) and confirms: items 101000, 101001 and 2214 are present; items 6343, 6342, 18646, `sites/27`, `site_pages/*` and `users/*` are absent; verify with `grep -c` on the new dump compared to `temp/roman-villas.ttl`
+The production `roman-villas` dump only motivated the change; integration is checked on the representative `greek-villas` dataset in the dev stack (item set 22 with items 20, 21). Dumps are kept in this module's `temp/` folder: `greek-villas_v0.2-pl2.ttl` (production code, v0.2-pl2) and `greek-villas_v0.2-pl3.ttl` (this change).
+
+- [x] 4.1 Developer regenerates the `greek-villas` dump in the running stack with v0.2-pl2 and with this change (re-save the LDS Dataset item), and the two are compared; verify: items 20, 21, item set 22 and media 24–33 (plus templates, classes, properties, vocabularies) are identical in both; `sites/1` and `site_pages/1` are described in the v0.2-pl2 dump but not in the v0.2-pl3 dump (only the `<sites/1> o:id 1` reference stub remains); no `users/*` descriptions in either
+  - Notes: confirmed — the only differences are the removed site and site page descriptions (868 → 836 lines). The dev data does not yet exercise the two motivating rules (the Welcome page only has an `html` block; items 20, 21 have no resource-type metadata values), hence 4.2.
+- [x] 4.2 Developer extends the `greek-villas` dev data with (a) an Item showcase block on a page of site 1 featuring an item that is not in item set 22, and (b) a resource-type metadata value (e.g. `schema:license` or `dcterms:relation`) from item 20 to an item outside item set 22 that has media, then regenerates the dump with this change; verify: the showcased item is absent, the linked item and its media are present
+  - Notes: data added — `site_pages/1` got a `media` block attaching item 34 (item set 36, media 35); item 20 got `schema:license` → `items/4` (type `resource:item`; item 4 is in item set 2, has no media, so the "its media" part is covered by the unit tests only). Dumps regenerated with v0.2-pl2 and this change (`temp/greek-villas_v0.2-pl2.ttl`, 1069 lines; `temp/greek-villas_v0.2-pl3.ttl`, 968 lines). pl3 has item 4 and item set 2, and no item 34, media 35, item set 36 or `site_pages/1` (`sites/1` only as `o:id` stub); pl2 has all of them. All other described resources identical. `resources/20` in both is the `@reverse` reference from item 4, not a crawled resource.
 
 ## Workflow follow-up
 
