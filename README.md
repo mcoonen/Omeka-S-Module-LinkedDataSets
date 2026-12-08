@@ -22,3 +22,9 @@ The Linked Data Sets (LDS) module adds the following functionalities to Omeka S:
 - [Using the Linked Data Sets module](doc/Usage.md) to make a datacatalog and datadumps
   - [What is included in a datadump](doc/Usage.md#21---what-is-included-in-a-datadump)
 - [Developing](doc/Development.md) the module
+
+
+> [!NOTE]
+> The instructions in this module’s documentation refer to Schema.org using the `sdo:` prefix. However, the module
+> supports alternative prefixes, such as `schema:` or anything that you have configured. Therefore, references such as 
+> `sdo:DataCatalog` or `sdo:Dataset` can equally be interpreted as `schema:DataCatalog` or `schema:Dataset`.
