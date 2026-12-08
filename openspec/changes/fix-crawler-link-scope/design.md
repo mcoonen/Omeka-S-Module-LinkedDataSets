@@ -45,9 +45,11 @@ For each top-level key, decide whether to follow it, then read `@id` from that k
 - Keys starting with `@` (`@id`, `@type`, `@context`, `@reverse`) are never followed.
 - The existing same-host check (`strpos($uri, $this->baseUrl) === 0`) is kept as a final guard.
 - *Why type-based for metadata*: the set of vocabularies is open-ended (schema, dcterms, bibo, custom); the value `type` reliably distinguishes Omeka resource links from external URIs and literals.
+- Exception to top-level-only: `o:resource_template_property` (on resource templates) is a list of entries whose property reference is nested (`entry['o:property']['@id']`); for this key only, that nested `@id` is followed. Without it, properties would silently disappear from dumps.
 - *Why `o:property`/`o:vocabulary`*: resource templates and classes reference them; keeping them preserves the current, useful vocabulary context in dumps. `o:title_property`/`o:description_property` are not added; they point to properties already reachable via the template.
 
 ### 3. Transitive closure via the existing queue
+The dataset's item set URI is queued explicitly after the item listing, so the item set itself is dumped even when it has no items (previously it was only reached through its members' `o:item_set`).
 No depth limit. Newly discovered URIs go into the existing queue, and already-seen URIs are skipped, so cycles terminate.
 - *Alternative*: one hop only. Rejected by decision: "explicitly linked" should mean the same at every level, and the dump should be self-contained.
 
