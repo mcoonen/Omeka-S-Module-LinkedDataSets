@@ -77,3 +77,20 @@ Not included (the references stay in the RDF, but the resources themselves are n
 - Users (`o:owner`) and assets (`o:thumbnail`).
 - Values of type URI or literal, even if the URI points to this Omeka S installation.
 - Resources on other hosts.
+
+### 2.2 - Blank nodes in a datadump
+
+Some parts of a resource's metadata have no URI of their own and are exported as blank nodes, for example the properties of a resource template (`o:resource_template_property`) and the thumbnail URLs of an Item or Media (`o:thumbnail_urls`). Each such structure gets its own blank node; structures of different resources are never merged into one node.
+
+How these blank nodes are written depends on the format of the datadump:
+
+| Format | Blank node referenced once | Blank node referenced more than once |
+|---|---|---|
+| Turtle | Inline, as `[ ... ]`, or `[ ]` when it has no properties | Label, e.g. `_:genid1` |
+| N-Triples | Label, e.g. `_:genid1` (N-Triples has no inline syntax) | Label |
+| JSON-LD | Label, e.g. `{"@id": "_:b0"}`; every blank node is a separate top-level object | Label |
+| RDF/XML | Nested `<rdf:Description>` element; a blank node without properties gets `rdf:nodeID="genid1"` instead | `rdf:nodeID="genid1"` |
+
+In Turtle a label is only needed when the same node is referenced from more than one place, because the inline syntax cannot express "this same node again". The serializer inlines wherever it can, so a Turtle datadump normally contains no `_:` labels at all, even though it contains many blank nodes. In RDF/XML most blank nodes are likewise nested and unlabelled.
+
+Blank-node labels only mean something within one file. `_:genid1` in one datadump has nothing to do with `_:genid1` in another datadump, or in an older version of the same datadump, so you can't compare two datadumps by their labels.
